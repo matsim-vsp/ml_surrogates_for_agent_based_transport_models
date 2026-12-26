@@ -1,0 +1,15 @@
+[    1 s] 10599 links; 33302 trips in the morning, 33302 in the afternoon
+[   25 s] replay of the morning: 99.83% of the trips are reproduced exactly; 10552.03013040471 entries into full links (MATSim allows them after stuckTime)
+[   25 s] 4065 training snapshots, 8871043 decisions
+  iteration 1000: loss 0.01044
+  iteration 2000: loss 0.00809
+  iteration 3000: loss 0.00701
+  iteration 4000: loss 0.00659
+  iteration 5000: loss 0.00605
+  iteration 6000: loss 0.00582
+[  807 s] trained
+[  947 s] afternoon simulated by the GNN
+free speed (no congestion)  link15_mae=0.5182  link15_r=0.9889  congested_bins=320  congested_mae=29.93  congested_mean_matsim=37.65  count_mae_busy=4.474  count_mean_busy=211.4  trip_mae=62.69  trip_mean=726.1  trip_mean_matsim=788.4  arrived=1
+GNN                         link15_mae=0.167  link15_r=0.999  congested_bins=320  congested_mae=8.298  congested_mean_matsim=37.65  count_mae_busy=0.7928  count_mean_busy=211.4  trip_mae=11.56  trip_mean=781.5  trip_mean_matsim=788.4  arrived=1
+entries into full links: GNN 13849.324641509264, MATSim replay of the afternoon 12511.38333556301
+[  975 s] done

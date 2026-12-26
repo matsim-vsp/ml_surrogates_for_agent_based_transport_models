@@ -88,7 +88,7 @@ class PNC(BaseGNN):
         edge_index = data.edge_index
 
         # Use middle pos
-        pos = data.pos[:, 2, :]
+        pos = data.posIdx[:, 2, :]
         
         for i in range(self.num_layers):
             

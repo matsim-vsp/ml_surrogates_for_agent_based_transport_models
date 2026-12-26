@@ -117,8 +117,8 @@ class PointNetTransfGAT(BaseGNN):
         edge_index = data.edge_index
 
         # Use start + end pos
-        pos1 = data.pos[:, 0, :]  # Start position
-        pos2 = data.pos[:, 1, :]  # End position
+        pos1 = data.posIdx[:, 0, :]  # Start position
+        pos2 = data.posIdx[:, 1, :]  # End position
         x = self.point_net_conv_1(x, pos1, edge_index)
         x = self.point_net_conv_2(x, pos2, edge_index)
         

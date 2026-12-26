@@ -81,8 +81,8 @@ class GCN(BaseGNN):
         edge_index = data.edge_index
 
         if self.use_pos:
-            pos1 = data.pos[:, 0, :]  # Start position
-            pos2 = data.pos[:, 1, :]  # End position
+            pos1 = data.posIdx[:, 0, :]  # Start position
+            pos2 = data.posIdx[:, 1, :]  # End position
             x = torch.cat((x, pos1, pos2), dim=1)  # Concatenate along the feature dimension
 
         x = x.to(self.dtype)
@@ -186,8 +186,8 @@ class GCN2(BaseGNN):
         edge_index = data.edge_index
 
         if self.use_pos:
-            pos1 = data.pos[:, 0, :]  # Start position
-            pos2 = data.pos[:, 1, :]  # End position
+            pos1 = data.posIdx[:, 0, :]  # Start position
+            pos2 = data.posIdx[:, 1, :]  # End position
             x_0 = torch.cat((x_0, pos1, pos2), dim=1)  # Concatenate along the feature dimension
 
         x_0 = x_0.to(self.dtype)

@@ -110,7 +110,7 @@ def create_test_object(links_base_case, test_data, stacked_edge_geometries_tenso
     
     linegraph_data = linegraph_transformation(data)
     linegraph_data.x = edge_tensor
-    linegraph_data.pos = stacked_edge_geometries_tensor
+    linegraph_data.posIdx = stacked_edge_geometries_tensor
     edge_car_volume_difference = test_data['vol_car'].values - vol_base_case
     linegraph_data.y = torch.tensor(edge_car_volume_difference, dtype=torch.float).unsqueeze(1)
     

@@ -154,7 +154,7 @@ class TransEncoder(BaseGNN):
             edge_index = data.edge_index
 
             if self.use_pos:
-                pos = data.pos[:, 2, :] # Middle position
+                pos = data.posIdx[:, 2, :] # Middle position
                 x = torch.cat((x, pos), dim=1)  # Concatenate along the feature dimension
 
             x = x.to(self.dtype)

@@ -94,8 +94,8 @@ class TransConv(BaseGNN):
         edge_index = data.edge_index
 
         if self.use_pos:
-            pos1 = data.pos[:, 0, :]  # Start position
-            pos2 = data.pos[:, 1, :]  # End position
+            pos1 = data.posIdx[:, 0, :]  # Start position
+            pos2 = data.posIdx[:, 1, :]  # End position
             x = torch.cat((x, pos1, pos2), dim=1)  # Concatenate along the feature dimension
 
         x = x.to(self.dtype)

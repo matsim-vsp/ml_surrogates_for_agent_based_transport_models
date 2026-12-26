@@ -274,16 +274,16 @@ def normalize_pos_features_batched(data_list, batch_size=1000):
     # First pass: Fit the scaler
     for i in tqdm(range(0, len(data_list), batch_size), desc="Fitting scaler"):
         batch = data_list[i:i+batch_size]
-        batch_pos = np.vstack([data.pos.numpy().reshape(-1, 6) for data in batch])
+        batch_pos = np.vstack([data.posIdx.numpy().reshape(-1, 6) for data in batch])
         scaler.partial_fit(batch_pos)
     
     # Second pass: Transform the data
     for i in tqdm(range(0, len(data_list), batch_size), desc="Normalizing pos features"):
         batch = data_list[i:i+batch_size]
         for data in batch:
-            pos_reshaped = data.pos.numpy().reshape(-1, 6)
+            pos_reshaped = data.posIdx.numpy().reshape(-1, 6)
             pos_normalized = scaler.transform(pos_reshaped)
-            data.pos = torch.tensor(pos_normalized.reshape(num_nodes, 3, 2), dtype=data.pos.dtype)
+            data.posIdx = torch.tensor(pos_normalized.reshape(num_nodes, 3, 2), dtype=data.posIdx.dtype)
     
     return data_list, scaler
 

@@ -262,15 +262,14 @@ class MobsimGNN(nn.Module):
         self.veh_enc = mlp(N_VEH_FEAT, dd)
         self.link_enc = mlp(N_LINK_FEAT, dd)
 
-        # Two message MLPs per round. Each computes a message of dd numbers:
+        # Two message MLPs per round. Each computes a message of dd numbers from the car vector
+        # alone (dd numbers):
         #   msg_cur[k]:  the message that the car sends to its CURRENT link ("I am on you").
-        #                Input: car vector and vector of the current link, side by side (2dd).
         #   msg_next[k]: the message that the car sends to its NEXT link ("I want to enter you").
-        #                Input: only the car vector (dd).
         # nn.ModuleList is a list of MLPs that torch knows about (a plain Python list
         # would hide their parameters from the optimizer).
         # [... for _ in range(rounds)] creates "rounds" (= 2) MLPs, each with its own weights.
-        self.msg_cur = nn.ModuleList( [ mlp(2 * dd, dd) for _ in range(rounds) ] )
+        self.msg_cur = nn.ModuleList( [ mlp(dd, dd) for _ in range(rounds) ] )
         self.msg_next = nn.ModuleList( [ mlp(dd, dd) for _ in range(rounds) ] )
 
         # One link-update MLP per round. Input: the link's own vector, the sum of the messages
@@ -325,20 +324,18 @@ class MobsimGNN(nn.Module):
             f_v = self.veh_upd[k]                           # car-update MLP of round k
 
             # (1) Messages from cars to links.
-            # ll[cur_link_idx] picks for every car the vector of its current link: (V, dd).
-            #   Java: for c: ll_cur[c] = ll[cur_link_idx[c]].
-            # torch.cat([vv, ll[cur_link_idx]], 1) puts car vector and link vector side by side: (V, 2dd).
-            #   to_cur  = message to the current link, computed from (V, 2dd), result (V, dd)
-            #   to_next = message to the next link, computed from the car vector alone, (V, dd)
-            to_cur = f_m_cur( torch.cat([ vv, ll[cur_link_idx] ], 1) )
-            to_next = f_m_next( vv )
+            # Both messages are computed from the car vector alone, (V, dd) -> (V, dd):
+            #   info_to_cur  = message to the current link
+            #   info_to_next = message to the next link
+            info_to_cur = f_m_cur( vv )
+            info_to_next = f_m_next( vv )
 
             # (2) Each link sums up the messages it receives.
             # torch.zeros_like(ll) is a zero tensor of the same shape as ll, (L + 1, dd).
-            # .index_add(0, cur_link_idx, to_cur) adds row c of to_cur to row cur_link_idx[c]:
-            #   Java: for c: sum_cur[cur_link_idx[c]] += to_cur[c].
-            sum_cur = torch.zeros_like(ll).index_add(0, cur_link_idx, to_cur)     # "who is on me?"
-            sum_next = torch.zeros_like(ll).index_add(0, nxt_link_idx, to_next)   # "who wants to enter me?"
+            # .index_add(0, cur_link_idx, info_to_cur) adds row c of info_to_cur to row cur_link_idx[c]:
+            #   Java: for c: sum_cur[cur_link_idx[c]] += info_to_cur[c].
+            sum_cur = torch.zeros_like(ll).index_add(0, cur_link_idx, info_to_cur)     # "who is on me?"
+            sum_next = torch.zeros_like(ll).index_add(0, nxt_link_idx, info_to_next)   # "who wants to enter me?"
 
             # (3) Link update. The link sees its old vector and both sums, (L + 1, 3dd), and the
             # MLP computes a correction that is ADDED to the old vector ("residual connection":
@@ -347,6 +344,8 @@ class MobsimGNN(nn.Module):
 
             # (4) Car update. The car sees its old vector, its (updated) current link and its
             # (updated) next link, (V, 3dd); again a residual correction.
+            # ll[cur_link_idx] picks for every car the vector of its current link: (V, dd).
+            #   Java: for c: ll_cur[c] = ll[cur_link_idx[c]].
             # Through the next link, a car learns in round 2 about the OTHER cars that want to
             # enter the same link in round 1, i.e. about its competitors at the merge.
             vv = vv + f_v(torch.cat([vv, ll[cur_link_idx], ll[nxt_link_idx]], 1))
@@ -575,7 +574,8 @@ def plot(world, gnn_times, filename):
 # ================================================================ Main program
 
 def main():
-    # Optional second argument: random seed for torch (weight initialisation, training order).
+    # Optional second argument: random seed for torch. It only changes the initial weights; the
+    # training order is fixed (see seed=0 in make_data() and train()).
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 0
     torch.manual_seed(seed)
     start = time.time()
